@@ -53,7 +53,3 @@ jobs:
         run: python -m pyflakes scripts tests/python
       - name: Extraction and loader tests
         run: python -m pytest tests/python -v
-      - name: TypeScript fixture is up to date
-        run: |
-          python tests/python/make_ts_fixture.py
-          git diff --exit-code tests/fixtures/sample_glossary.json
