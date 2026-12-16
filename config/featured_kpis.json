@@ -1,0 +1,106 @@
+{
+  "_comment": "Business names from the project brief, mapped to the STTM concept they most likely refer to. These are search aliases only: definitions and formulas always come from the STTM. Mappings are provisional until a business owner confirms them. A null concept means no STTM column clearly matches yet.",
+  "featured": [
+    {
+      "label": "K-ROI",
+      "concept": "K_ROI"
+    },
+    {
+      "label": "C-ROI",
+      "concept": "C_ROI"
+    },
+    {
+      "label": "K-ROS",
+      "concept": "K_ROS"
+    },
+    {
+      "label": "C-ROS",
+      "concept": "C_ROS"
+    },
+    {
+      "label": "Incremental NTS",
+      "concept": "NET_TRADE_SALES_INCR"
+    },
+    {
+      "label": "Promotional NTS",
+      "concept": "PROMO_NET_TRADE_SALES"
+    },
+    {
+      "label": "Baseline NTS",
+      "concept": "NET_TRADE_SALES_BASE"
+    },
+    {
+      "label": "Gross Profit",
+      "concept": "KENVUE_GROSS_PROFIT"
+    },
+    {
+      "label": "Incremental Gross Profit",
+      "concept": "KENVUE_GROSS_PROFIT_INCR"
+    },
+    {
+      "label": "Retailer Gross Profit",
+      "concept": "RETAIL_GROSS_PROFIT"
+    },
+    {
+      "label": "Volume Uplift",
+      "concept": "VOLUME_UPLIFT"
+    },
+    {
+      "label": "Volume Uplift %",
+      "concept": "VOLUME_UPLIFT_PCT"
+    },
+    {
+      "label": "Promotional Units",
+      "concept": "PROMO_RETAIL_SCAN_UNITS"
+    },
+    {
+      "label": "Baseline Units",
+      "concept": "RETAIL_SCAN_UNITS"
+    },
+    {
+      "label": "Promotional Investment",
+      "concept": "PROMO_INVESTMENT"
+    },
+    {
+      "label": "Customer Investment",
+      "concept": "TOTAL_CIW"
+    },
+    {
+      "label": "Retail Price",
+      "concept": "RETAIL_PRICE"
+    },
+    {
+      "label": "Trade Spend",
+      "concept": null
+    }
+  ],
+  "abbreviations": {
+    "NTS": "Net Trade Sales",
+    "GTS": "Gross Trade Sales",
+    "RSV": "Retail Sales Value",
+    "CIW": "Customer Investment",
+    "COGS": "Cost of Goods Sold",
+    "GP": "Gross Profit",
+    "iGP": "Incremental Gross Profit",
+    "iNTS": "Incremental Net Trade Sales",
+    "ROI": "Return on Investment",
+    "ROS": "Return on Spend",
+    "K-ROI": "Kenvue ROI",
+    "C-ROI": "Customer (retailer) ROI",
+    "LC": "Local currency",
+    "USD": "US dollars",
+    "OI": "Off-invoice",
+    "BB": "Bill-back",
+    "FWB": "Freight, warehouse and brokerage",
+    "LTA": "Long term agreements",
+    "DD": "Deferred deals",
+    "SF": "Scan funding",
+    "EAN": "European Article Number (barcode)",
+    "PPG": "Promoted Product Group",
+    "POS": "Point of sale",
+    "VF": "Visual Fabric",
+    "NSV": "Net Sales Value",
+    "GSV": "Gross Sales Value"
+  },
+  "_abbreviations_comment": "Search aide only (lets users type an abbreviation). Not shown as a KPI definition."
+}

@@ -1,0 +1,63 @@
+name: Process uploaded documents
+
+# The web app starts this workflow when a document is uploaded (repository_dispatch).
+# The schedule is a safety net that picks up any job still waiting.
+on:
+  repository_dispatch:
+    types: [process-document]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Processing job id (leave empty to process every waiting job)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extraction-worker
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check worker secrets
+        id: cfg
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] || [ -z "$DATABASE_URL" ]; then
+            echo "Worker secrets are not set (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL). Nothing processed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.cfg.outputs.ready == 'true'
+        run: pip install -r requirements.txt
+      - name: Run worker
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ vars.SUPABASE_STORAGE_BUCKET || 'sttm-documents' }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JOB_ID: ${{ github.event.client_payload.job_id || github.event.inputs.job_id }}
+        run: |
+          if [ -n "$JOB_ID" ]; then
+            python scripts/worker.py --job "$JOB_ID"
+          else
+            python scripts/worker.py --pending
+          fi

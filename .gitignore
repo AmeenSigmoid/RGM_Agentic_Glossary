@@ -1,0 +1,37 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js / build
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# env files (never commit secrets)
+.env
+.env*.local
+.env.development
+.env.production
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# client source documents and extracted client data stay out of git
+data/input/*
+!data/input/.gitkeep
+data/generated/*
+!data/generated/.gitkeep
+data/uploads/
+data/local_jobs.json*
+
+# misc
+.DS_Store
+npm-debug.log*
+coverage/

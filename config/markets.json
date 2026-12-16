@@ -1,0 +1,18 @@
+{
+  "_comment": "Markets offered in the app. Retailer names are only listed here as search aliases; a retailer is only shown for a market when the STTM documents mention it.",
+  "markets": [
+    {"id": "AU", "name": "Australia", "currency": "AUD", "active": true},
+    {"id": "UK", "name": "United Kingdom", "currency": "GBP", "active": false},
+    {"id": "FR", "name": "France", "currency": "EUR", "active": false},
+    {"id": "DE", "name": "Germany", "currency": "EUR", "active": false},
+    {"id": "IN", "name": "India", "currency": "INR", "active": false},
+    {"id": "MY", "name": "Malaysia", "currency": "MYR", "active": false},
+    {"id": "OTHER", "name": "Other", "currency": null, "active": false}
+  ],
+  "retailer_aliases": {
+    "AU": {
+      "Woolworths": ["Woolworths", "WoolWorths", "WW"],
+      "Coles": ["Coles"]
+    }
+  }
+}
