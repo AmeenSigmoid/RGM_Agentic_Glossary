@@ -45,5 +45,7 @@ export async function requireRole(min: Role): Promise<Session> {
 export function errorResponse(e: unknown): Response {
   if (e instanceof HttpError) return Response.json({ error: e.message }, { status: e.status });
   console.error(e);
-  return Response.json({ error: "Unexpected server error." }, { status: 500 });
+  // Signed-in users see the reason (database messages carry no secrets), so problems can be reported.
+  const reason = e instanceof Error ? e.message.slice(0, 300) : "";
+  return Response.json({ error: reason ? `Server error: ${reason}` : "Unexpected server error." }, { status: 500 });
 }

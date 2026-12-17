@@ -7,7 +7,7 @@ import { supabaseEnabled } from "./env";
 import { supabaseAdmin } from "./supabase";
 
 const TTL_MS = 5 * 60 * 1000;
-const cache = new Map<string, { at: number; idx: GlossaryIndex; source: DataSource; mtime?: number }>();
+const cache = new Map<string, { at: number; idx: GlossaryIndex; source: DataSource; stamp?: string }>();
 export type DataSource = "supabase" | "local-json" | "empty";
 
 export const LOCAL_DATASET = path.join(process.cwd(), "data", "generated", "glossary.json");
@@ -83,13 +83,25 @@ async function loadFromJson(): Promise<Dataset | null> {
   }
 }
 
+/** Id of the newest load for a market, so every server instance notices a new load at once. */
+async function latestExtraction(market: string): Promise<string | undefined> {
+  const { data, error } = await supabaseAdmin()
+    .from("extraction_reports")
+    .select("id")
+    .eq("market_id", market)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`extraction_reports: ${error.message}`);
+  return data?.id ?? "none";
+}
+
 export async function getIndex(market = "AU"): Promise<{ idx: GlossaryIndex; source: DataSource }> {
   const hit = cache.get(market);
-  let mtime: number | undefined;
-  if (!supabaseEnabled()) {
-    mtime = await fs.stat(LOCAL_DATASET).then((s) => s.mtimeMs).catch(() => undefined);
-  }
-  if (hit && Date.now() - hit.at < TTL_MS && hit.mtime === mtime) return { idx: hit.idx, source: hit.source };
+  const stamp = supabaseEnabled()
+    ? await latestExtraction(market)
+    : await fs.stat(LOCAL_DATASET).then((s) => String(s.mtimeMs)).catch(() => undefined);
+  if (hit && Date.now() - hit.at < TTL_MS && hit.stamp === stamp) return { idx: hit.idx, source: hit.source };
   let ds: Dataset | null = null;
   let source: DataSource = "empty";
   if (supabaseEnabled()) {
@@ -100,8 +112,21 @@ export async function getIndex(market = "AU"): Promise<{ idx: GlossaryIndex; sou
     source = ds ? "local-json" : "empty";
   }
   const idx = buildIndex(ds ?? emptyDataset());
-  cache.set(market, { at: Date.now(), idx, source, mtime });
+  cache.set(market, { at: Date.now(), idx, source, stamp });
   return { idx, source };
+}
+
+/** Row counts per table for one market, for the admin diagnostics page. */
+export async function tableCounts(market: string): Promise<Record<string, number | string>> {
+  const out: Record<string, number | string> = {};
+  if (!supabaseEnabled()) return out;
+  await Promise.all(
+    [...MARKET_TABLES, "extraction_reports", "processing_jobs"].map(async (t) => {
+      const { count, error } = await supabaseAdmin().from(t).select("id", { count: "exact", head: true }).eq("market_id", market);
+      out[t] = error ? `error: ${error.message}` : (count ?? 0);
+    }),
+  );
+  return out;
 }
 
 export function invalidateDataset(market?: string) {

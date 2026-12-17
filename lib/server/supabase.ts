@@ -11,6 +11,8 @@ export function supabaseAdmin(): SupabaseClient {
   if (!admin) {
     admin = createClient(env.supabaseUrl, env.supabaseServiceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
+      // Always read live data: never let the framework's fetch cache serve an old answer.
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
     });
   }
   return admin;
