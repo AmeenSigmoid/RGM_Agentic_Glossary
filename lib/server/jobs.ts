@@ -26,19 +26,26 @@ async function triggerWorker(jobId: string): Promise<{ ok: boolean; note: string
   if (!workerTriggerEnabled()) {
     return {
       ok: false,
-      note: "No extraction worker is connected yet, so this job will wait in 'Uploaded' until the worker runs (see README: Background worker).",
+      note: "Automatic start is not set up (GITHUB_WORKER_TOKEN is missing), so this job waits for the scheduled run, usually within an hour (see README: Background worker).",
     };
   }
-  const res = await fetch(`https://api.github.com/repos/${env.githubRepo}/dispatches`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.githubDispatchToken}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
+  // workflow_dispatch only needs a token with "Actions: write" on this one repository.
+  const res = await fetch(
+    `https://api.github.com/repos/${env.githubRepo}/actions/workflows/process-jobs.yml/dispatches`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.githubDispatchToken}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      body: JSON.stringify({ ref: env.githubRef, inputs: { job_id: jobId } }),
     },
-    body: JSON.stringify({ event_type: "process-document", client_payload: { job_id: jobId } }),
-  });
-  if (!res.ok) return { ok: false, note: `Worker trigger failed (${res.status}). The scheduled worker run will pick the job up.` };
+  );
+  if (!res.ok) {
+    console.error("worker trigger failed", res.status, await res.text().catch(() => ""));
+    return { ok: false, note: `Could not start the extraction worker (GitHub answered ${res.status}). Check GITHUB_WORKER_TOKEN; the scheduled run will pick the job up.` };
+  }
   return { ok: true, note: "Extraction worker started. Processing usually takes 1–3 minutes." };
 }
 

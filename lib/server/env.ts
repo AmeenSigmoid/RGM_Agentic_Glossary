@@ -14,6 +14,7 @@ export const env = {
   azureApiVersion: process.env.AZURE_OPENAI_API_VERSION || "2024-10-21",
   githubDispatchToken: process.env.GITHUB_WORKER_TOKEN || "",
   githubRepo: process.env.GITHUB_WORKER_REPO || "AmeenSigmoid/RGM_Agentic_Glossary",
+  githubRef: process.env.GITHUB_WORKER_REF || "main",
   basicAuthUser: process.env.APP_BASIC_AUTH_USER || "",
   basicAuthPassword: process.env.APP_BASIC_AUTH_PASSWORD || "",
   // Vercel functions accept request bodies up to 4.5 MB, so hosted uploads are capped at 4 MB.

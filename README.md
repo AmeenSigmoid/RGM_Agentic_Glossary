@@ -128,8 +128,9 @@ Python extraction does not run inside Vercel functions. Uploads therefore create
 `processing_jobs` row and the worker runs in GitHub Actions
 (`.github/workflows/process-jobs.yml`):
 
-- started by the app on upload (`repository_dispatch`, needs `GITHUB_WORKER_TOKEN`), and
-- every 30 minutes as a safety net, and on demand from the Actions tab.
+- started by the app the moment a file is uploaded (`workflow_dispatch`, needs `GITHUB_WORKER_TOKEN`: a
+  fine-grained token for this repository only with **Actions: Read and write**), and
+- on a schedule as a safety net (GitHub may delay scheduled runs), and on demand from the Actions tab.
 
 Add these repository secrets (Settings → Secrets and variables → Actions):
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`. Until they exist the

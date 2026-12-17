@@ -1,6 +1,6 @@
 name: Process uploaded documents
 
-# The web app starts this workflow when a document is uploaded (repository_dispatch).
+# The web app starts this workflow when a document is uploaded (workflow_dispatch with the job id).
 # The schedule is a safety net that picks up any job still waiting.
 on:
   repository_dispatch:
@@ -56,8 +56,10 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           JOB_ID: ${{ github.event.client_payload.job_id || github.event.inputs.job_id }}
         run: |
+          status=0
           if [ -n "$JOB_ID" ]; then
-            python scripts/worker.py --job "$JOB_ID"
-          else
-            python scripts/worker.py --pending
+            python scripts/worker.py --job "$JOB_ID" || status=1
           fi
+          # also pick up anything else still waiting (queued runs can be merged by GitHub)
+          python scripts/worker.py --pending || status=1
+          exit $status
