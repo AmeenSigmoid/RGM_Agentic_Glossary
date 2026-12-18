@@ -34,7 +34,7 @@ export default function OverviewPage() {
         </div>
         <MarketSelect />
       </div>
-      {err && <p className="text-sm text-red-300">{err}</p>}
+      {err && <p className="text-sm text-red-700">{err}</p>}
       {!o && !err && <Spinner />}
       {o && o.counts.total === 0 && (
         <Empty title="No STTM documents have been processed for this market yet.">
@@ -53,9 +53,9 @@ export default function OverviewPage() {
             <Card title={<span className="flex items-center gap-2"><Star className="h-4 w-4 text-warn" />Key KPIs</span>} actions={<Link href="/explorer" className="text-xs text-accent hover:underline">Open explorer →</Link>}>
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 {o.featured.map((f) => (
-                  <Link key={f.id} href={`/explorer?kpi=${f.id}`} className="group rounded-xl border border-navy-700 bg-navy-900/60 p-3 transition hover:border-accent">
+                  <Link key={f.id} href={`/explorer?kpi=${f.id}`} className="group rounded-xl border border-navy-700 bg-navy-850 p-3 transition hover:border-accent">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-medium group-hover:text-white">{f.label}</p>
+                      <p className="font-medium group-hover:text-accent">{f.label}</p>
                       <ArrowRight className="h-4 w-4 text-ink-500 group-hover:text-accent" />
                     </div>
                     <p className="mt-0.5 truncate text-xs text-ink-400">{f.display_name} · {f.category}</p>

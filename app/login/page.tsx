@@ -31,7 +31,7 @@ export default function LoginPage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-success font-bold text-white">RG</div>
           <div><p className="font-semibold">RGM Agentic Glossary</p><p className="text-xs text-ink-400">Sign in to continue</p></div>
         </div>
-        {!sb && <p className="text-sm text-amber-200">Supabase authentication is not configured for this deployment.</p>}
+        {!sb && <p className="text-sm text-amber-800">Supabase authentication is not configured for this deployment.</p>}
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Work email" className="w-full rounded-lg border border-navy-600 bg-navy-900 px-3 py-2 text-sm" />
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (leave empty for an email link)" className="w-full rounded-lg border border-navy-600 bg-navy-900 px-3 py-2 text-sm" />
         <button disabled={busy || !sb} className="w-full rounded-lg bg-accent py-2 text-sm font-medium text-white disabled:bg-navy-700">{busy ? "Signing in…" : "Sign in"}</button>

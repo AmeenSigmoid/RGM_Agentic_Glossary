@@ -37,7 +37,7 @@ function renderAnswer(text: string) {
     const bullet = /^\s*[-*•]\s+/.test(line);
     const content = line.replace(/^\s*[-*•]\s+/, "");
     const parts = content.split(/(\*\*[^*]+\*\*|\[\d+\])/g).map((p, j) =>
-      p.startsWith("**") ? <strong key={j}>{p.slice(2, -2)}</strong> : /^\[\d+\]$/.test(p) ? <sup key={j} className="mx-0.5 rounded bg-accent/25 px-1 text-[10px] text-blue-200">{p.slice(1, -1)}</sup> : <span key={j}>{p}</span>,
+      p.startsWith("**") ? <strong key={j}>{p.slice(2, -2)}</strong> : /^\[\d+\]$/.test(p) ? <sup key={j} className="mx-0.5 rounded bg-accent/25 px-1 text-[10px] text-blue-800">{p.slice(1, -1)}</sup> : <span key={j}>{p}</span>,
     );
     return bullet ? <li key={i} className="ml-5 list-disc">{parts}</li> : <p key={i} className={line.trim() ? "" : "h-2"}>{parts}</p>;
   });
@@ -74,7 +74,7 @@ export default function AskPage() {
         <MarketSelect />
       </div>
       {meta && !meta.integrations.ai && (
-        <div className="rounded-xl border border-warn/40 bg-warn/10 p-3 text-xs text-amber-100">
+        <div className="rounded-xl border border-warn/40 bg-warn/10 p-3 text-xs text-amber-900">
           No AI model is connected yet (set OPENAI_API_KEY or the Azure OpenAI variables on the server). Until then, Ask AI shows the matching source records word for word instead of writing an answer.
         </div>
       )}
@@ -84,7 +84,7 @@ export default function AskPage() {
             <p className="text-sm text-ink-400">Try one of these:</p>
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map((e) => (
-                <button key={e} onClick={() => ask(e)} className="rounded-full border border-navy-600 px-3 py-1.5 text-sm text-ink-300 hover:border-accent hover:text-white">{e}</button>
+                <button key={e} onClick={() => ask(e)} className="rounded-full border border-navy-600 px-3 py-1.5 text-sm text-ink-300 hover:border-accent hover:text-accent">{e}</button>
               ))}
             </div>
           </div>
@@ -101,11 +101,11 @@ export default function AskPage() {
                   <div className="space-y-1 border-t border-navy-700 pt-2">
                     <div className="flex items-center gap-2 text-[11px] text-ink-400">
                       <Badge tone={m.answer.mode === "llm" ? "green" : "amber"}>{m.answer.mode === "llm" ? `Grounded answer · ${m.answer.provider === "azure" ? "Azure OpenAI" : "OpenAI"}` : "Source records (no AI)"}</Badge>
-                      {m.answer.error && <span className="text-amber-300">{m.answer.error}</span>}
+                      {m.answer.error && <span className="text-amber-700">{m.answer.error}</span>}
                     </div>
                     {m.answer.citations.slice(0, m.answer.mode === "llm" ? 14 : 8).map((c) => (
                       <div key={c.n} className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-accent/25 px-1 text-[10px] text-blue-200">{c.n}</span>
+                        <span className="rounded bg-accent/25 px-1 text-[10px] text-blue-800">{c.n}</span>
                         <span className="text-ink-300">{c.title}</span>
                         <SourceRef source={c.citation} compact />
                         {c.kpi_id && <Link href={`/explorer?kpi=${c.kpi_id}`} className="text-accent hover:underline">open</Link>}

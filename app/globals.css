@@ -1,30 +1,37 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+/*
+ * Light corporate theme: white cards on a cool grey page, brand blue for actions,
+ * deep green for verified items and a warm orange accent, Lato type, pill-shaped
+ * controls. Token names are kept from the first theme so components did not change:
+ * "navy-*" are now surface/border greys and "ink-*" are text tones.
+ */
 @theme {
-  --color-navy-950: #060d1f;
-  --color-navy-900: #0a1530;
-  --color-navy-850: #0d1a3a;
-  --color-navy-800: #111f45;
-  --color-navy-700: #1a2b5c;
-  --color-navy-600: #253a75;
-  --color-ink-100: #e6ecff;
-  --color-ink-300: #aab6d8;
-  --color-ink-400: #8392bb;
-  --color-ink-500: #61709a;
-  --color-accent: #3b82f6;
-  --color-accent-soft: #1e3a8a;
-  --color-success: #22c55e;
-  --color-warn: #f59e0b;
-  --color-danger: #ef4444;
-  --color-vf: #38bdf8;
-  --color-promax: #a78bfa;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-navy-950: #f3f5f9; /* page */
+  --color-navy-900: #ffffff; /* inputs, panels */
+  --color-navy-850: #f7f9fc; /* inner panels */
+  --color-navy-800: #eef2f8; /* hover, table heads */
+  --color-navy-700: #e1e6ef; /* borders */
+  --color-navy-600: #cdd5e3; /* strong borders */
+  --color-ink-100: #0b1f3f; /* headings, primary text */
+  --color-ink-300: #34425e; /* body text */
+  --color-ink-400: #5b6882; /* secondary text */
+  --color-ink-500: #8590a6; /* hints */
+  --color-accent: #004dcd; /* brand blue */
+  --color-accent-soft: #dfe9fb;
+  --color-brand-deep: #00256b;
+  --color-success: #0c704f; /* brand green */
+  --color-warn: #fd8f40; /* brand orange */
+  --color-danger: #c4302b;
+  --color-vf: #0072ce;
+  --color-promax: #6a3fb5;
+  --font-sans: var(--font-lato), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -38,21 +45,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-::selection {
-  background: #1d4ed8;
-  color: white;
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
-/* thin scrollbars inside panels */
+::selection {
+  background: #cfe0ff;
+  color: var(--color-ink-100);
+}
+
 .scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: #253a75 transparent;
+  scrollbar-color: #cdd5e3 transparent;
 }
 
 .card {
-  background: linear-gradient(180deg, rgba(17, 31, 69, 0.85), rgba(13, 26, 58, 0.85));
-  border: 1px solid rgba(59, 130, 246, 0.14);
-  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid var(--color-navy-700);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgba(11, 31, 63, 0.04), 0 6px 20px rgba(11, 31, 63, 0.05);
+}
+
+/* The business brief at the top of a KPI page */
+.brief {
+  background: linear-gradient(135deg, #eaf1ff 0%, #ffffff 60%);
+  border: 1px solid #c9dafb;
+  border-left: 6px solid var(--color-accent);
+  box-shadow: 0 6px 20px rgba(0, 77, 205, 0.08);
 }
 
 .formula {
@@ -66,11 +87,11 @@ body {
 }
 
 .react-flow__controls button {
-  background: #111f45;
-  border-bottom-color: #253a75;
-  fill: #aab6d8;
+  background: #ffffff;
+  border-bottom-color: var(--color-navy-700);
+  fill: var(--color-ink-300);
 }
 
 .react-flow__minimap {
-  background: #0a1530;
+  background: #f7f9fc;
 }

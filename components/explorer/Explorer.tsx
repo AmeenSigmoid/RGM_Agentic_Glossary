@@ -108,14 +108,14 @@ export function Explorer() {
               </div>
               <div className="mt-2 flex gap-1 text-[11px]">
                 {(["all", "kpi", "measure", "technical"] as Kind[]).map((k) => (
-                  <button key={k} onClick={() => setKind(k)} className={clsx("rounded-md px-2 py-1", kind === k ? "bg-navy-700 text-white" : "text-ink-400 hover:text-ink-100")}>
+                  <button key={k} onClick={() => setKind(k)} className={clsx("rounded-md px-2 py-1", kind === k ? "bg-accent text-white" : "text-ink-400 hover:text-ink-100")}>
                     {k === "all" ? "All" : k === "kpi" ? "Business KPIs" : k === "measure" ? "Measures" : "Technical"}
                   </button>
                 ))}
               </div>
               <p className="mt-2 text-[11px] text-ink-500">{items ? `${results.length} of ${items.length} KPIs and fields` : ""}</p>
               <div className="scroll-thin mt-1 min-h-0 flex-1 overflow-y-auto pr-1">
-                {err && <p className="text-sm text-red-300">{err}</p>}
+                {err && <p className="text-sm text-red-700">{err}</p>}
                 {!items && !err && <Spinner />}
                 {items && items.length === 0 && <Empty title="No KPIs for this market yet.">Upload STTM documents in Add Data.</Empty>}
                 <ul className="space-y-0.5">

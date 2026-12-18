@@ -11,7 +11,7 @@ export function JobStatus({ status }: { status: string }) {
     status === "processing" ? <Loader2 className="h-4 w-4 animate-spin text-accent" /> :
     <CircleDashed className="h-4 w-4 text-ink-400" />;
   return (
-    <span className={clsx("inline-flex items-center gap-1.5 text-xs font-medium", status === "failed" && "text-red-300", status === "completed" && "text-green-300")}>
+    <span className={clsx("inline-flex items-center gap-1.5 text-xs font-medium", status === "failed" && "text-red-700", status === "completed" && "text-green-800")}>
       {icon}
       {JOB_STATUS_LABEL[status] ?? status}
     </span>
@@ -35,7 +35,7 @@ export function JobList({ jobs }: { jobs: ProcessingJob[] }) {
                 <td className="px-3 py-2">{j.market_id}</td>
                 <td className="px-3 py-2"><JobStatus status={j.status} /></td>
                 <td className="px-3 py-2 text-ink-300">
-                  {j.status === "failed" && <span className="text-red-300">{j.error}</span>}
+                  {j.status === "failed" && <span className="text-red-700">{j.error}</span>}
                   {j.status === "completed" && (
                     <span>
                       {r.mappings ?? r.counts?.data_elements ?? "–"} mappings · {r.kpis ?? r.counts?.concepts_total ?? "–"} KPIs/fields

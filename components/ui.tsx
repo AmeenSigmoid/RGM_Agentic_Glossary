@@ -9,7 +9,7 @@ export function Card({ className, children, title, actions }: { className?: stri
     <section className={clsx("card p-5", className)}>
       {(title || actions) && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          {title && <h3 className="text-sm font-semibold uppercase tracking-wide text-ink-300">{title}</h3>}
+          {title && <h3 className="text-sm font-bold uppercase tracking-[0.08em] text-ink-100">{title}</h3>}
           {actions}
         </div>
       )}
@@ -20,13 +20,13 @@ export function Card({ className, children, title, actions }: { className?: stri
 
 export function Badge({ children, tone = "default", className, title }: { children: ReactNode; tone?: "default" | "blue" | "green" | "amber" | "red" | "vf" | "promax" | "muted"; className?: string; title?: string }) {
   const tones: Record<string, string> = {
-    default: "bg-navy-700/70 text-ink-100 border-navy-600",
-    blue: "bg-accent/15 text-blue-300 border-accent/40",
-    green: "bg-success/15 text-green-300 border-success/40",
-    amber: "bg-warn/15 text-amber-300 border-warn/40",
-    red: "bg-danger/15 text-red-300 border-danger/40",
-    vf: "bg-vf/15 text-sky-300 border-vf/40",
-    promax: "bg-promax/15 text-violet-300 border-promax/40",
+    default: "bg-navy-800 text-ink-100 border-navy-600",
+    blue: "bg-accent-soft text-accent border-accent/30",
+    green: "bg-success/10 text-success border-success/30",
+    amber: "bg-warn/15 text-[#9a4a10] border-warn/50",
+    red: "bg-danger/10 text-danger border-danger/30",
+    vf: "bg-vf/10 text-vf border-vf/30",
+    promax: "bg-promax/10 text-promax border-promax/30",
     muted: "bg-transparent text-ink-400 border-navy-600",
   };
   return (
@@ -49,12 +49,12 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function Button({ children, onClick, variant = "primary", disabled, type = "button", className, title }: { children: ReactNode; onClick?: () => void; variant?: "primary" | "ghost" | "outline"; disabled?: boolean; type?: "button" | "submit"; className?: string; title?: string }) {
   const v: Record<string, string> = {
-    primary: "bg-accent text-white hover:bg-blue-500 disabled:bg-navy-700 disabled:text-ink-500",
+    primary: "bg-accent text-white hover:bg-brand-deep disabled:bg-navy-700 disabled:text-ink-500",
     ghost: "text-ink-300 hover:bg-navy-800 hover:text-ink-100",
-    outline: "border border-navy-600 text-ink-100 hover:border-accent hover:text-white",
+    outline: "border border-navy-600 text-ink-100 hover:border-accent hover:text-accent",
   };
   return (
-    <button type={type} title={title} disabled={disabled} onClick={onClick} className={clsx("inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed", v[variant], className)}>
+    <button type={type} title={title} disabled={disabled} onClick={onClick} className={clsx("inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed", v[variant], className)}>
       {children}
     </button>
   );
@@ -62,12 +62,12 @@ export function Button({ children, onClick, variant = "primary", disabled, type 
 
 export function Tabs<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: Array<{ value: T; label: ReactNode }>; className?: string }) {
   return (
-    <div className={clsx("inline-flex rounded-xl border border-navy-600 bg-navy-900 p-1", className)}>
+    <div className={clsx("inline-flex rounded-full border border-navy-600 bg-navy-900 p-1", className)}>
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={clsx("rounded-lg px-3 py-1.5 text-sm font-medium transition", value === o.value ? "bg-accent text-white shadow" : "text-ink-300 hover:text-ink-100")}
+          className={clsx("rounded-full px-4 py-1.5 text-sm font-semibold transition", value === o.value ? "bg-accent text-white shadow" : "text-ink-300 hover:text-ink-100")}
         >
           {o.label}
         </button>
@@ -106,7 +106,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       <div className={clsx("card w-full p-5", wide ? "max-w-5xl" : "max-w-2xl")} onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-1 text-ink-400 hover:bg-navy-700 hover:text-white" aria-label="Close">
+          <button onClick={onClose} className="rounded-lg p-1 text-ink-400 hover:bg-navy-700 hover:text-accent" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>

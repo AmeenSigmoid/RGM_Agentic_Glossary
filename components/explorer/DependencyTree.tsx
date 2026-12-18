@@ -24,7 +24,7 @@ function TreeNode({ node, depth, onOpen }: { node: DependencyNode; depth: number
         <span className="font-mono text-[10px] text-ink-500">{node.key}</span>
         {depth > 0 &&
           node.systems.map((s) => (
-            <span key={s} className={clsx("rounded px-1 text-[9px] font-bold", s === "VF" ? "bg-vf/20 text-sky-300" : s === "PROMAX" ? "bg-promax/20 text-violet-300" : "bg-navy-700 text-ink-400")}>{s}</span>
+            <span key={s} className={clsx("rounded px-1 text-[9px] font-bold", s === "VF" ? "bg-vf/20 text-sky-800" : s === "PROMAX" ? "bg-promax/20 text-violet-800" : "bg-navy-700 text-ink-400")}>{s}</span>
           ))}
         {node.cycle && (
           <Badge tone="amber" title="This field refers back to a field already in this branch; the loop is cut here.">

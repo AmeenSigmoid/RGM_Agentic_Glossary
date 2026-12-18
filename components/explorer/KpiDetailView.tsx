@@ -27,8 +27,9 @@ export function KpiDetailView({ kpiId, onOpenKpi }: { kpiId: string; onOpenKpi: 
   const { market } = useMarket();
   const { data: d, error: err } = useApi<Detail>(`/api/kpis/${kpiId}?market=${market}`);
   const [view, setView] = useState<"business" | "technical">("business");
+  const [pick, setPick] = useState<string>("ALL");
 
-  if (err) return <Card><p className="text-sm text-red-300">{err}</p></Card>;
+  if (err) return <Card><p className="text-sm text-red-700">{err}</p></Card>;
   if (!d) return <Card><Spinner label="Loading definition…" /></Card>;
   const k = d.kpi;
   const seen = new Set([k.display_name, k.key].map((n) => n.toLowerCase().replace(/[^a-z0-9]/g, "")));
@@ -39,15 +40,16 @@ export function KpiDetailView({ kpiId, onOpenKpi }: { kpiId: string; onOpenKpi: 
     seen.add(norm);
     return true;
   });
+  const sources = SYSTEM_ORDER.filter((x) => k.source_systems.includes(x)).concat(k.source_systems.filter((x) => !SYSTEM_ORDER.includes(x)));
+  const source = sources.includes(pick) ? pick : sources.length === 1 ? sources[0] : "ALL";
   return (
     <div className="space-y-4">
       <Card className="!p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-4 lg:flex-nowrap">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="blue">{k.category}</Badge>
               <Badge tone="muted">{k.element_kind === "kpi" ? "Business KPI" : k.element_kind === "measure" ? "Supporting measure" : "Technical field"}</Badge>
-              {k.source_systems.map((s) => <SystemBadge key={s} system={s} />)}
               {k.differs_by_source && <Badge tone="amber">Logic differs between VF and PROMAX</Badge>}
             </div>
             <h1 className="mt-2 text-2xl font-semibold">{k.display_name}</h1>
@@ -55,8 +57,9 @@ export function KpiDetailView({ kpiId, onOpenKpi }: { kpiId: string; onOpenKpi: 
             {otherNames.length > 0 && (
               <p className="mt-2 text-xs text-ink-400">Also found as: {otherNames.slice(0, 8).join(" · ")}</p>
             )}
+            {sources.length > 0 && <SourcePicker sources={sources} value={source} onChange={setPick} />}
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex shrink-0 flex-col items-end gap-2">
             <StatusBadge status={k.verification_status} />
             <Tabs
               value={view}
@@ -70,21 +73,133 @@ export function KpiDetailView({ kpiId, onOpenKpi }: { kpiId: string; onOpenKpi: 
         </div>
       </Card>
       {d.conflicts.length > 0 && <ConflictCard d={d} />}
-      {view === "business" ? <BusinessView d={d} onOpenKpi={onOpenKpi} /> : <TechnicalView d={d} onOpenKpi={onOpenKpi} />}
+      {view === "business" ? <BusinessView d={d} source={source} onOpenKpi={onOpenKpi} /> : <TechnicalView d={d} onOpenKpi={onOpenKpi} />}
     </div>
   );
 }
 
+const SYSTEM_ORDER = ["VF", "PROMAX"];
+const SYSTEM_NAME: Record<string, string> = { VF: "VF (Visual Fabric)", PROMAX: "PROMAX" };
+
+/** Clickable source chips: show the definition and formula for one source, or all of them. */
+function SourcePicker({ sources, value, onChange }: { sources: string[]; value: string; onChange: (s: string) => void }) {
+  const options = sources.length > 1 ? ["ALL", ...sources] : sources;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2">
+      <span className="text-xs font-semibold uppercase tracking-wide text-ink-400">Source</span>
+      {options.map((o) => (
+        <button
+          key={o}
+          onClick={() => onChange(o)}
+          aria-pressed={value === o}
+          className={clsx(
+            "rounded-full border px-3.5 py-1 text-xs font-semibold transition",
+            value === o
+              ? o === "PROMAX" ? "border-promax bg-promax text-white" : o === "VF" ? "border-vf bg-vf text-white" : "border-accent bg-accent text-white"
+              : "border-navy-600 bg-navy-900 text-ink-300 hover:border-accent hover:text-accent",
+          )}
+        >
+          {o === "ALL" ? `All sources (${sources.length})` : SYSTEM_NAME[o] ?? o}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The plain-language summary a business user reads first. */
+function BriefCard({ d, source }: { d: Detail; source: string }) {
+  const k = d.kpi;
+  const shown = source === "ALL" ? SYSTEM_ORDER.filter((s) => k.source_systems.includes(s)) : [source];
+  const lines = shown.map((s) => ({ s, f: primaryFormula(d.formulas, s) })).filter((x) => x.f);
+  const glossary = d.formulas.find((f) => f.formula_type === "glossary_formula");
+  const sameEverywhere = lines.length > 1 && new Set(lines.map((x) => x.f!.business_formula ?? x.f!.technical_formula)).size === 1;
+  const retailers = [...new Set(d.rules.map((r) => r.retailer_name).filter((r) => r && r !== "All retailers"))];
+  const meaning = d.plainDefinition.text;
+  return (
+    <section className="brief rounded-2xl p-5 sm:p-6">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">In brief</p>
+      {lines.length === 0 && !glossary && <p className="mt-2 text-xl font-semibold text-amber-800">{PENDING_TEXT}</p>}
+      {lines.length === 0 && glossary && (
+        <p className="mt-2 text-2xl font-bold leading-snug text-ink-100">
+          {k.display_name} <span className="text-accent">=</span> {glossary.business_formula}
+          <span className="ml-2 align-middle"><Badge tone="muted">Global glossary</Badge></span>
+        </p>
+      )}
+      {(sameEverywhere ? lines.slice(0, 1) : lines).map(({ s, f }) => (
+        <p key={s} className="mt-2 text-2xl font-bold leading-snug text-ink-100">
+          {k.display_name} <span className="text-accent">=</span> {f!.business_formula ?? f!.technical_formula}
+          {!sameEverywhere && lines.length > 1 && <span className="ml-2 align-middle"><SystemBadge system={s} /></span>}
+        </p>
+      ))}
+      {meaning !== PENDING_TEXT && <p className="mt-3 max-w-3xl text-base text-ink-300">{meaning}</p>}
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-300">
+        <li><span className="text-ink-400">Category </span><span className="font-semibold text-ink-100">{k.category}</span></li>
+        {lines.length > 1 && (
+          <li><span className="text-ink-400">VF vs PROMAX </span><span className="font-semibold text-ink-100">{sameEverywhere ? "same formula" : "different formulas"}</span></li>
+        )}
+        <li>
+          <span className="text-ink-400">Retailer rules </span>
+          <span className="font-semibold text-ink-100">{retailers.length ? retailers.join(", ") : "none specific"}</span>
+        </li>
+        <li><span className="text-ink-400">Status </span><span className="font-semibold text-ink-100">{STATUS_LABEL[k.verification_status] ?? k.verification_status}</span></li>
+      </ul>
+    </section>
+  );
+}
+
+/** Level 1 for one source: what the STTM of that source says about the field. */
+function SourceDefinition({ d, system }: { d: Detail; system: string }) {
+  const f = primaryFormula(d.formulas, system);
+  const notes = dedupeNotes(d.notes.filter((n) => n.source_system === system));
+  const elements = d.dataElements.filter((e) => e.source_system === system && !e.deprecated);
+  const layers = [...new Set(elements.map((e) => e.layer))].sort((a, b) => LAYERS.indexOf(a) - LAYERS.indexOf(b));
+  return (
+    <div className="rounded-xl border border-navy-700 bg-navy-850 p-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <SystemBadge system={system} />
+        {layers.map((l) => <Badge key={l} tone="muted">{l} layer</Badge>)}
+      </div>
+      {f?.reading ? (
+        <>
+          <p className="text-base leading-relaxed text-ink-100">{f.reading}</p>
+          <p className="mt-1 text-xs text-ink-400">Read from the {system} STTM formula (generated from the formula text, not a written definition).</p>
+          <div className="mt-2"><SourceRef source={f} /></div>
+        </>
+      ) : f ? (
+        <>
+          <p className="text-base text-ink-100">{f.business_formula ?? f.technical_formula}</p>
+          <div className="mt-2"><SourceRef source={f} /></div>
+        </>
+      ) : (
+        <p className="text-amber-800">{PENDING_TEXT}</p>
+      )}
+      {notes.length > 0 && (
+        <div className="mt-3 space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">Notes in the {system} STTM</p>
+          {notes.map((n) => (
+            <div key={n.id} className="flex flex-wrap items-start gap-2 text-sm">
+              <span className="text-ink-300">{n.text}</span>
+              <SourceRef source={n} compact />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const LAYERS = ["source", "transformation", "silver", "gold", "glossary"];
+
 function ConflictCard({ d }: { d: Detail }) {
   return (
     <section className="rounded-2xl border border-danger/40 bg-danger/10 p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-red-200">
+      <p className="flex items-center gap-2 text-sm font-semibold text-red-800">
         <AlertTriangle className="h-4 w-4" /> Conflicting definitions flagged
       </p>
       <ul className="mt-2 space-y-2 text-sm">
         {d.conflicts.map((c) => (
           <li key={c.id}>
-            <p className="text-red-100/90">{c.description}</p>
+            <p className="text-red-900">{c.description}</p>
             <div className="mt-1 flex flex-wrap gap-1">
               {c.items.map((it, i) => (
                 <SourceRef key={i} source={it as EvidenceRef} />
@@ -108,10 +223,10 @@ function FormulaChips({ f, d, onOpenKpi }: { f: KpiFormula; d: Detail; onOpenKpi
       {comps.map((c) => {
         const info = d.componentInfo[c.kpi_id!];
         return (
-          <div key={c.kpi_id} className="flex flex-col gap-0.5 rounded-lg border border-navy-700 bg-navy-900/60 p-2 sm:flex-row sm:items-start sm:gap-3">
+          <div key={c.kpi_id} className="flex flex-col gap-0.5 rounded-lg border border-navy-700 bg-navy-850 p-2 sm:flex-row sm:items-start sm:gap-3">
             <button onClick={() => onOpenKpi(c.kpi_id!)} className="shrink-0 text-left text-sm font-medium text-accent hover:underline sm:w-56">
               {info?.display_name ?? c.display_name ?? c.text}
-              {c.approximate && <span className="ml-1 text-[10px] text-amber-300">(name matched approximately)</span>}
+              {c.approximate && <span className="ml-1 text-[10px] text-amber-700">(name matched approximately)</span>}
             </button>
             <span className="text-xs text-ink-300">{info?.definition ?? PENDING_TEXT}</span>
           </div>
@@ -125,7 +240,7 @@ function BusinessFormula({ system, d, onOpenKpi }: { system: string; d: Detail; 
   const f = primaryFormula(d.formulas, system);
   if (!f) return null;
   return (
-    <div className="rounded-xl border border-navy-700 bg-navy-900/50 p-4">
+    <div className="rounded-xl border border-navy-700 bg-navy-850 p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <SystemBadge system={system} />
         <Badge tone="muted">{f.layer} layer</Badge>
@@ -192,7 +307,7 @@ export function RuleTable({ rules }: { rules: BusinessRule[] }) {
                   {r.conflict_group && <Badge tone="red" title={r.conflict_note ?? ""}>Conflict</Badge>}
                 </div>
               </td>
-              <td className="px-3 py-2 font-mono text-green-300">{r.rule_value ?? "—"}</td>
+              <td className="px-3 py-2 font-mono text-green-800">{r.rule_value ?? "—"}</td>
               <td className="formula max-w-[28rem] px-3 py-2 text-ink-300">{r.formula.length > 420 ? r.formula.slice(0, 420) + "…" : r.formula}</td>
               <td className="px-3 py-2 text-ink-300">{r.effective_date ?? r.effective_date_text ?? "—"}</td>
               <td className="px-3 py-2"><SourceRef source={r} compact /></td>
@@ -204,34 +319,36 @@ export function RuleTable({ rules }: { rules: BusinessRule[] }) {
   );
 }
 
-function BusinessView({ d, onOpenKpi }: { d: Detail; onOpenKpi: (id: string) => void }) {
-  const systems = ["VF", "PROMAX"].filter((s) => primaryFormula(d.formulas, s));
+function BusinessView({ d, source, onOpenKpi }: { d: Detail; source: string; onOpenKpi: (id: string) => void }) {
+  const allSystems = SYSTEM_ORDER.filter((s) => primaryFormula(d.formulas, s));
+  const systems = source === "ALL" ? allSystems : allSystems.filter((s) => s === source);
+  const defSystems = source === "ALL" ? SYSTEM_ORDER.filter((s) => d.kpi.source_systems.includes(s)) : [source];
   const glossaryFormula = d.formulas.find((f) => f.formula_type === "glossary_formula");
+  const globalDef = d.businessDefinitions[0];
+  const rules = source === "ALL" ? d.rules : d.rules.filter((r) => r.source_system === source || !SYSTEM_ORDER.includes(r.source_system));
   return (
     <div className="grid gap-4 2xl:grid-cols-[1fr_380px]">
       <div className="space-y-4">
+        <BriefCard d={d} source={source} />
         <Card title={<span className="flex items-center gap-2"><BookOpen className="h-4 w-4" />Level 1 · What it means</span>}>
-          <p className={clsx("text-base leading-relaxed", d.plainDefinition.text === PENDING_TEXT && "text-amber-200")}>{d.plainDefinition.text}</p>
-          {d.plainDefinition.source && <p className="mt-2 text-xs text-ink-400">Source: {d.plainDefinition.source}</p>}
-          {d.plainDefinition.evidence_id && (
-            <div className="mt-2">
-              <SourceRef source={[...d.businessDefinitions, ...d.formulas].find((x) => x.evidence_id === d.plainDefinition.evidence_id) ?? {}} />
+          {globalDef ? (
+            <div className="mb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">Business definition (global glossary, all sources)</p>
+              <p className="mt-1 text-base leading-relaxed text-ink-100">{globalDef.text}</p>
+              <div className="mt-2"><SourceRef source={globalDef} /></div>
             </div>
+          ) : (
+            defSystems.length === 0 && <p className="text-amber-800">{PENDING_TEXT}</p>
           )}
-          {d.notes.length > 0 && (
-            <div className="mt-4 space-y-1.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">Notes in the STTM</p>
-              {dedupeNotes(d.notes).map((n) => (
-                <div key={n.id} className="flex flex-wrap items-start gap-2 text-sm">
-                  <span className="text-ink-300">{n.text}</span>
-                  <SourceRef source={n} compact />
-                </div>
-              ))}
+          {defSystems.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">Definition per source</p>
+              {defSystems.map((s) => <SourceDefinition key={s} d={d} system={s} />)}
             </div>
           )}
         </Card>
         <Card title={<span className="flex items-center gap-2"><Calculator className="h-4 w-4" />Level 2 · How it is calculated</span>}>
-          {systems.length === 0 && !glossaryFormula && <p className="text-amber-200">{PENDING_TEXT}</p>}
+          {systems.length === 0 && !glossaryFormula && <p className="text-amber-800">{PENDING_TEXT}</p>}
           <div className="space-y-3">
             {systems.map((s) => (
               <BusinessFormula key={s} system={s} d={d} onOpenKpi={onOpenKpi} />
@@ -245,11 +362,11 @@ function BusinessView({ d, onOpenKpi }: { d: Detail; onOpenKpi: (id: string) => 
             )}
           </div>
           {systems.length === 2 && d.kpi.differs_by_source && (
-            <p className="mt-3 text-xs text-amber-200">VF and PROMAX calculate this differently. The two formulas are shown separately and are never merged.</p>
+            <p className="mt-3 text-xs text-amber-800">VF and PROMAX calculate this differently. The two formulas are shown separately and are never merged.</p>
           )}
         </Card>
         <Card title={<span className="flex items-center gap-2"><Store className="h-4 w-4" />Retailer-specific rules</span>}>
-          <RetailerRules rules={d.rules} />
+          <RetailerRules rules={rules} />
         </Card>
       </div>
       <div className="space-y-4">
@@ -272,7 +389,7 @@ function BusinessView({ d, onOpenKpi }: { d: Detail; onOpenKpi: (id: string) => 
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {d.usedBy.map((u) => (
-                <button key={u.id} onClick={() => onOpenKpi(u.id)} className="rounded-full border border-navy-600 px-2.5 py-1 text-xs hover:border-accent hover:text-white">
+                <button key={u.id} onClick={() => onOpenKpi(u.id)} className="rounded-full border border-navy-600 px-2.5 py-1 text-xs hover:border-accent hover:text-accent">
                   {u.display_name}
                 </button>
               ))}
@@ -327,7 +444,7 @@ function TechnicalView({ d, onOpenKpi }: { d: Detail; onOpenKpi: (id: string) =>
           </label>
         )}
       >
-        {formulas.length === 0 && <p className="text-amber-200">{PENDING_TEXT}</p>}
+        {formulas.length === 0 && <p className="text-amber-800">{PENDING_TEXT}</p>}
         <div className="space-y-4">
           {bySystem.map(([sys, fs]) => (
             <div key={sys}>
@@ -356,10 +473,10 @@ function TechnicalView({ d, onOpenKpi }: { d: Detail; onOpenKpi: (id: string) =>
                           {f.conflict_group && <p><Badge tone="red">Conflict</Badge></p>}
                         </td>
                         <td className="px-3 py-2">
-                          <code className="formula text-[12px] text-sky-100">{f.technical_formula}</code>
+                          <code className="formula text-[12px] text-sky-900">{f.technical_formula}</code>
                           {f.note && <p className="mt-1 text-ink-400">{f.note}</p>}
                           {f.unresolved.length > 0 && f.layer !== "glossary" && (
-                            <p className="mt-1 text-amber-300">Not matched to a known field: {f.unresolved.join(", ")}</p>
+                            <p className="mt-1 text-amber-700">Not matched to a known field: {f.unresolved.join(", ")}</p>
                           )}
                           {f.components.some((c) => c.kind === "source_column") && (
                             <p className="mt-1 text-ink-400">

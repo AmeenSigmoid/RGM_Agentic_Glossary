@@ -51,8 +51,8 @@ export function ActivityBrowser() {
                   <tr key={name} className="border-t border-navy-800 align-top">
                     <td className="px-3 py-2">
                       <span className="font-mono">{name}</span>
-                      {rows[0].related_note && <p className="mt-1 text-amber-300">{rows[0].related_note}</p>}
-                      {rows[0].conflict && <p className="mt-1 text-red-300">{rows[0].conflict_note}</p>}
+                      {rows[0].related_note && <p className="mt-1 text-amber-700">{rows[0].related_note}</p>}
+                      {rows[0].conflict && <p className="mt-1 text-red-700">{rows[0].conflict_note}</p>}
                     </td>
                     <td className="px-3 py-2">{[...new Set(rows.map((r) => r.treatment))].map((t) => <Badge key={t} tone={t === "EXCLUDE" ? "red" : t === "MERGE" ? "blue" : t === "TERMS" ? "amber" : "green"}>{t}</Badge>)}</td>
                     <td className="px-3 py-2"><div className="flex flex-col gap-1">{rows.map((r) => <SourceRef key={r.id} source={r} compact />)}</div></td>

@@ -43,7 +43,7 @@ function UserBox() {
     <div className="mt-auto border-t border-navy-700 p-3 text-xs text-ink-400">
       <p className="truncate text-ink-300">{meta.user.email}</p>
       <p className="capitalize">{meta.user.role}</p>
-      <button onClick={signOut} className="mt-2 inline-flex items-center gap-1 text-ink-300 hover:text-white">
+      <button onClick={signOut} className="mt-2 inline-flex items-center gap-1 text-ink-300 hover:text-accent">
         <LogOut className="h-3.5 w-3.5" /> Sign out
       </button>
     </div>
@@ -57,11 +57,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MarketProvider>
       <EvidenceProvider>
         <div className="flex min-h-screen">
-          <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-navy-700 bg-navy-900/80 md:flex">
+          <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-navy-700 bg-navy-900 md:flex">
             <div className="flex items-center gap-3 px-5 py-5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-success text-sm font-bold text-white">RG</div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-sm font-bold text-white">RG</div>
               <div>
-                <p className="text-sm font-semibold leading-tight">RGM Agentic</p>
+                <p className="text-sm font-bold leading-tight text-ink-100">RGM Agentic</p>
                 <p className="text-xs text-ink-400">Glossary &amp; Lineage</p>
               </div>
             </div>
@@ -69,8 +69,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               {NAV.map((n) => {
                 const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
                 return (
-                  <Link key={n.href} href={n.href} className={clsx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition", active ? "bg-accent/15 font-medium text-white ring-1 ring-accent/40" : "text-ink-300 hover:bg-navy-800 hover:text-white")}>
-                    <n.icon className={clsx("h-4 w-4", active ? "text-accent" : "")} />
+                  <Link key={n.href} href={n.href} className={clsx("flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition", active ? "bg-accent font-semibold text-white shadow-sm" : "text-ink-300 hover:bg-navy-800 hover:text-accent")}>
+                    <n.icon className="h-4 w-4" />
                     {n.label}
                   </Link>
                 );

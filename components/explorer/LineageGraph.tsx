@@ -46,13 +46,13 @@ function LineageNodeCard({ data }: NodeProps<Node<NodeData>>) {
         </span>
         <span className="flex gap-1">
           {data.systems.map((s) => (
-            <span key={s} className={clsx("rounded px-1 text-[9px] font-bold", s === "VF" ? "bg-vf/20 text-sky-300" : "bg-promax/20 text-violet-300")}>{s}</span>
+            <span key={s} className={clsx("rounded px-1 text-[9px] font-bold", s === "VF" ? "bg-vf/20 text-sky-800" : "bg-promax/20 text-violet-800")}>{s}</span>
           ))}
         </span>
       </div>
       <p className="mt-1 truncate text-[13px] font-semibold text-ink-100" title={n.label}>{n.label}</p>
       {n.node_type === "source_column" && n.source_table && <p className="truncate text-[10px] text-ink-400" title={n.source_table}>{n.source_table.split(".").slice(-1)[0]}</p>}
-      {n.node_type === "transformation" && n.transformation && <p className="formula truncate text-[10px] text-amber-200/80" title={n.transformation}>{n.transformation}</p>}
+      {n.node_type === "transformation" && n.transformation && <p className="formula truncate text-[10px] text-amber-800" title={n.transformation}>{n.transformation}</p>}
       <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-navy-600" />
     </div>
   );
@@ -95,7 +95,7 @@ export function LineageGraph({ kpiId, onOpenKpi }: { kpiId: string; onOpenKpi: (
       data: { node: n, selected: n.id === selected, systems: [...(systemsByNode.get(n.id) ?? [])].sort() },
     }));
     const rfEdges: Edge[] = data.edges.map((e) => {
-      const color = e.source_system === "VF" ? "#38bdf8" : e.source_system === "PROMAX" ? "#a78bfa" : "#61709a";
+      const color = e.source_system === "VF" ? "#0072ce" : e.source_system === "PROMAX" ? "#6a3fb5" : "#8590a6";
       return {
         id: e.id,
         source: e.from_node_id,
@@ -136,7 +136,7 @@ export function LineageGraph({ kpiId, onOpenKpi }: { kpiId: string; onOpenKpi: (
           Combined view draws both paths side by side. Blue arrows are VF transformations and purple arrows are PROMAX transformations; they are never merged into one formula.
         </p>
       )}
-      {err && <p className="text-sm text-red-300">{err}</p>}
+      {err && <p className="text-sm text-red-700">{err}</p>}
       {!data && !err && <Spinner label="Building lineage…" />}
       {data && data.nodes.length <= 1 && <Empty title={`No ${view === "ALL" ? "" : view + " "}lineage documented for this field.`}>The STTM does not map this field from a {view === "ALL" ? "source" : view} source.</Empty>}
       {data && data.nodes.length > 1 && (
@@ -152,9 +152,9 @@ export function LineageGraph({ kpiId, onOpenKpi }: { kpiId: string; onOpenKpi: (
               onPaneClick={() => setSelected(null)}
               proOptions={{ hideAttribution: true }}
             >
-              <Background color="#1a2b5c" gap={22} />
+              <Background color="#dbe2ee" gap={22} />
               <Controls showInteractive={false} />
-              <MiniMap pannable zoomable nodeColor={(n) => (n.data as NodeData).node.node_type === "kpi" ? "#22c55e" : "#253a75"} />
+              <MiniMap pannable zoomable nodeColor={(n) => (n.data as NodeData).node.node_type === "kpi" ? "#0c704f" : "#cdd5e3"} />
             </ReactFlow>
           </div>
           <div className="card scroll-thin max-h-[520px] overflow-y-auto p-4 text-sm">

@@ -42,7 +42,7 @@ export function RulesBrowser() {
         <Badge tone="muted">{rows.length} rules</Badge>
       </div>
       {data.conflicts.length > 0 && (
-        <div className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-red-100">
+        <div className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-red-900">
           {data.conflicts.map((c) => <p key={c.id}>⚠ {c.subject}: {c.description}</p>)}
         </div>
       )}

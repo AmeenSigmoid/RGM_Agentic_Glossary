@@ -34,7 +34,7 @@ export function EvidenceProvider({ children }: { children: ReactNode }) {
       {children}
       <Modal open={Boolean(id)} onClose={() => setId(null)} title="Source evidence" wide>
         {!data && !err && <Spinner />}
-        {err && <p className="text-sm text-red-300">{err}</p>}
+        {err && <p className="text-sm text-red-700">{err}</p>}
         {data && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -92,7 +92,7 @@ export function SourceRef({ source: r, compact }: { source: EvidenceRef; compact
   return (
     <button
       onClick={() => r.evidence_id && open(r.evidence_id)}
-      className="inline-flex items-center gap-1 rounded-md border border-navy-600 bg-navy-900 px-1.5 py-0.5 text-[11px] text-ink-300 hover:border-success hover:text-green-300"
+      className="inline-flex items-center gap-1 rounded-md border border-navy-600 bg-navy-900 px-1.5 py-0.5 text-[11px] text-ink-300 hover:border-success hover:text-green-800"
       title="Open the source row"
     >
       <FileSpreadsheet className="h-3 w-3" />

@@ -14,6 +14,14 @@ export default function AddDataPage() {
   const [docType, setDocType] = useState<string>(DOCUMENT_TYPES[0].id);
   const [desc, setDesc] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  // Pick the document type from the file name when it is obvious; the user can still change it.
+  const chooseFile = (f: File | null) => {
+    setFile(f);
+    const n = f?.name.toUpperCase() ?? "";
+    if (n.includes("PROMAX")) setDocType("STTM_PROMAX");
+    else if (n.includes("ACTIVITY TREATMENT")) setDocType("ACTIVITY_TREATMENT");
+    else if (/(^|[^A-Z])VF([^A-Z]|$)/.test(n)) setDocType("STTM_VF");
+  };
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [current, setCurrent] = useState<ProcessingJob | null>(null);
@@ -93,15 +101,15 @@ export default function AddDataPage() {
             <span className="text-ink-300">File</span>
             <div
               onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); }}
+              onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files[0]) chooseFile(e.dataTransfer.files[0]); }}
               onClick={() => inputRef.current?.click()}
-              className="mt-1 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-navy-600 bg-navy-900/60 p-8 text-center hover:border-accent"
+              className="mt-1 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-navy-600 bg-navy-850 p-8 text-center hover:border-accent"
             >
               <UploadCloud className="h-8 w-8 text-accent" />
               <p>{file ? <span className="font-medium">{file.name} <span className="text-ink-400">({(file.size / 1024 / 1024).toFixed(2)} MB)</span></span> : "Drop a file here or click to browse"}</p>
               <p className="text-xs text-ink-500">{ALLOWED_EXTENSIONS.join(", ").toUpperCase()} · up to {maxMb} MB</p>
             </div>
-            <input ref={inputRef} type="file" className="hidden" accept={ALLOWED_EXTENSIONS.join(",")} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <input ref={inputRef} type="file" className="hidden" accept={ALLOWED_EXTENSIONS.join(",")} onChange={(e) => chooseFile(e.target.files?.[0] ?? null)} />
           </label>
           <label className="text-sm md:col-span-2">
             <span className="text-ink-300">Short description</span>
@@ -110,18 +118,18 @@ export default function AddDataPage() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={submit} disabled={busy || !canUpload}>{busy ? "Uploading…" : "Upload and process"}</Button>
-          {!canUpload && <span className="text-xs text-amber-300">Your role is viewer. Ask an admin for editor access to upload.</span>}
-          {msg && <span className={msg.tone === "ok" ? "text-sm text-green-300" : "text-sm text-amber-300"}>{msg.text}</span>}
+          {!canUpload && <span className="text-xs text-amber-700">Your role is viewer. Ask an admin for editor access to upload.</span>}
+          {msg && <span className={msg.tone === "ok" ? "text-sm text-green-800" : "text-sm text-amber-700"}>{msg.text}</span>}
         </div>
         {current && (
           <div className="mt-4 rounded-xl border border-navy-700 p-3 text-sm">
             <p className="flex items-center gap-2"><span className="font-medium">{current.file_name}</span><JobStatus status={current.status} /></p>
             <ol className="mt-2 grid gap-1 text-xs text-ink-400 sm:grid-cols-4">
               {["uploaded", "processing", "completed"].map((s, i) => (
-                <li key={s} className={["uploaded", "processing", "completed"].indexOf(current.status) >= i ? "text-green-300" : ""}>{i + 1}. {s === "uploaded" ? "Stored" : s === "processing" ? "Extracting & validating" : "Published to explorer"}</li>
+                <li key={s} className={["uploaded", "processing", "completed"].indexOf(current.status) >= i ? "text-green-800" : ""}>{i + 1}. {s === "uploaded" ? "Stored" : s === "processing" ? "Extracting & validating" : "Published to explorer"}</li>
               ))}
             </ol>
-            {current.status === "failed" && <p className="mt-2 text-xs text-red-300">{current.error}</p>}
+            {current.status === "failed" && <p className="mt-2 text-xs text-red-700">{current.error}</p>}
           </div>
         )}
       </Card>

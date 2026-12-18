@@ -35,7 +35,7 @@ sys.path.insert(0, HERE)
 
 from rgm_extract.build import build_dataset  # noqa: E402
 from rgm_extract.models import ParsedDocument  # noqa: E402
-from rgm_extract.parse import parse_any  # noqa: E402
+from rgm_extract.parse import detect_source_system, parse_any  # noqa: E402
 from rgm_extract.pipeline import GENERATED_DIR, INPUT_DIR, ROOT, input_files, save_parsed, write_outputs  # noqa: E402
 
 LOCAL_JOBS = os.path.join(ROOT, "data", "local_jobs.json")
@@ -73,7 +73,13 @@ def job_result(ds: dict[str, Any], new_doc: Optional[ParsedDocument] = None) -> 
     return res
 
 
-def source_for(document_type: Optional[str], stored: Optional[str]) -> Optional[str]:
+def source_for(document_type: Optional[str], stored: Optional[str], file_name: str = "") -> Optional[str]:
+    """Source system for a document. A file name that clearly says PROMAX or VF wins over
+    the document type picked in the upload form, so a mislabelled upload cannot turn a
+    PROMAX workbook into VF lineage."""
+    detected = detect_source_system(file_name) if file_name else "UNKNOWN"
+    if detected != "UNKNOWN":
+        return detected
     s = stored if stored and stored != "UNKNOWN" else SOURCE_BY_TYPE.get(document_type or "")
     return s or None
 
@@ -123,7 +129,7 @@ def run_local(job_id: str, market: str = "AU") -> int:
             name = os.path.basename(path)
             dtype = meta.get(name)
             doc = parse_any(path, market_id=market, document_type=dtype or "STTM",
-                            source_system=source_for(dtype, None))
+                            source_system=source_for(dtype, None, name))
             docs.append(doc)
             if name == job.get("file_name"):
                 new_doc = doc
@@ -254,7 +260,7 @@ def process_job(conn, supa: Supa, job: dict[str, Any]) -> None:
             supa.download(storage_path, local)
             try:
                 doc = parse_any(local, market_id=market, document_type=dtype or "STTM",
-                                source_system=source_for(dtype, stored_source), file_name=file_name)
+                                source_system=source_for(dtype, stored_source, file_name), file_name=file_name)
             except Exception as exc:
                 raise RuntimeError(f"Could not read '{file_name}'. Check that it opens in Excel/Word and is "
                                    f"not password-protected. Details: {type(exc).__name__}: {exc}") from exc

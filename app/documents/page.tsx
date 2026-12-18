@@ -44,7 +44,7 @@ export default function DocumentsPage() {
         <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-500" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search documents…" className="w-full rounded-lg border border-navy-600 bg-navy-900 py-2 pl-9 pr-3 text-sm placeholder:text-ink-500" />
       </div>
-      {note && <p className="text-sm text-amber-200">{note}</p>}
+      {note && <p className="text-sm text-amber-800">{note}</p>}
       <Card>
         {!data && <Spinner />}
         {data && docs.length === 0 && <Empty title="No documents for this market yet." />}
@@ -100,7 +100,7 @@ function DocumentDetail({ doc, onClose }: { doc: Doc; onClose: () => void }) {
             {Object.entries(current.counts ?? {}).map(([k, v]) => <Badge key={k} tone="muted">{k.replace(/_/g, " ")}: {v}</Badge>)}
           </div>
           {current.errors?.length > 0 && (
-            <div className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-red-200">
+            <div className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-red-800">
               <p className="font-semibold">Extraction errors</p>
               {current.errors.map((e, i) => <p key={i}>{e}</p>)}
             </div>
@@ -132,7 +132,7 @@ function DocumentDetail({ doc, onClose }: { doc: Doc; onClose: () => void }) {
                   {rows.map((r) => (
                     <div key={r.id} className="flex items-start gap-2 text-xs">
                       <SourceRef source={{ evidence_id: r.id, document_name: r.document_name, worksheet: r.worksheet, row_number: r.row_number }} compact />
-                      <span className={r.interpreted ? "text-ink-300" : "text-amber-300"}>{r.excerpt.slice(0, 220)}</span>
+                      <span className={r.interpreted ? "text-ink-300" : "text-amber-700"}>{r.excerpt.slice(0, 220)}</span>
                     </div>
                   ))}
                 </div>
@@ -142,13 +142,13 @@ function DocumentDetail({ doc, onClose }: { doc: Doc; onClose: () => void }) {
           {d.uninterpreted.length > 0 && (
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-400">Rows kept as raw evidence only ({d.uninterpreted.length})</p>
-              <ul className="space-y-1 text-xs text-amber-200">{d.uninterpreted.slice(0, 30).map((u, i) => <li key={i}>{u.worksheet} row {u.row_number}: {String(u.excerpt).slice(0, 160)}</li>)}</ul>
+              <ul className="space-y-1 text-xs text-amber-800">{d.uninterpreted.slice(0, 30).map((u, i) => <li key={i}>{u.worksheet} row {u.row_number}: {String(u.excerpt).slice(0, 160)}</li>)}</ul>
             </div>
           )}
           {d.conflicts.length > 0 && (
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-400">Conflicts involving this document</p>
-              <ul className="space-y-1 text-xs text-red-200">{d.conflicts.map((c) => <li key={c.id}>{c.subject}: {c.description}</li>)}</ul>
+              <ul className="space-y-1 text-xs text-red-800">{d.conflicts.map((c) => <li key={c.id}>{c.subject}: {c.description}</li>)}</ul>
             </div>
           )}
           <div>
